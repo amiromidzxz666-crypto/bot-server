@@ -582,6 +582,22 @@ async function handleUpdate(u: RbUpdate) {
   await handleMessage(chatId, senderId, text);
 }
 
+// ---------- صف موازی به ازای هر چت ----------
+// هم‌چت‌ها ترتیبی پردازش می‌شوند، چت‌های مختلف موازی — یک فراخوانی کند AI صف همه را قفل نمی‌کند
+const chatQueues = new Map<string, Promise<void>>();
+
+function enqueueChat(chatId: string, task: () => Promise<void>) {
+  const prev = chatQueues.get(chatId) ?? Promise.resolve();
+  const wrapped = prev
+    .catch(() => {})
+    .then(task)
+    .catch((e) => log(`خطای پردازش چت: ${(e as Error).message}`))
+    .finally(() => {
+      if (chatQueues.get(chatId) === wrapped) chatQueues.delete(chatId);
+    });
+  chatQueues.set(chatId, wrapped);
+}
+
 // ---------- حلقه polling ----------
 let nextOffset = '';
 
@@ -600,11 +616,8 @@ async function pollLoop() {
         nextOffset = data.data.next_offset_id || nextOffset;
         const updates = data.data.updates || [];
         for (const u of updates) {
-          try {
-            await handleUpdate(u);
-          } catch (e) {
-            log(`خطای پردازش آپدیت: ${(e as Error).message}`);
-          }
+          // پردازش موازی به ازای هر چت — پاسخ کند AI یک کاربر بقیه را بلاک نمی‌کند
+          enqueueChat(String(u?.chat_id || 'x'), () => handleUpdate(u));
         }
         // اگر long polling پشتیبانی نشد و بلافاصله خالی برگشت، استراحت کوتاه
         if (!updates.length && elapsed < 3000) await sleep(2500);

@@ -11,11 +11,11 @@ type ChatResp = { choices?: Array<{ message?: { content?: string } }> };
 type ImageParams = { prompt: string; size?: string };
 type ImageResp = { data?: Array<{ base64?: string; url?: string }> };
 
-const CREATE_TIMEOUT_MS = 30_000; // سقف ساخت کلاینت SDK
-const REAL_TIMEOUT_MS = 60_000; // سقف هر پاسخ SDK اصلی
+const CREATE_TIMEOUT_MS = 15_000; // سقف ساخت کلاینت SDK
+const REAL_TIMEOUT_MS = 30_000; // سقف هر پاسخ SDK اصلی
 const POLL_TIMEOUT_MS = 45_000; // سقف Pollinations برای متن
 const IMAGE_TIMEOUT_MS = 180_000; // سقف ساخت تصویر
-const FAIL_THRESHOLD = 3; // سه شکست پشت‌سرهم → استراحت کوتاه
+const FAIL_THRESHOLD = 2; // دو شکست پشت‌سرهم → استراحت کوتاه
 const COOLDOWN_MS = 5 * 60_000; // بعد از استراحت، SDK اصلی دوباره امتحان می‌شود
 
 let realFails = 0;
