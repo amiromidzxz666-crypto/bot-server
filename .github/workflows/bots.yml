@@ -39,8 +39,8 @@ jobs:
           RUBIKA_OWNER_USER_ID: ${{ secrets.RUBIKA_OWNER_USER_ID }}
           ZAI_CONFIG: ${{ secrets.ZAI_CONFIG }}
           STATE_KEY: ${{ secrets.STATE_KEY }}
-          # فقط دو ربات تلگرام (چت‌بات + پیام همگانی) — روبیکا/سروش استارت نمی‌شوند
-          BOTS_ENABLED: "tg,admin"
+          # دو ربات تلگرام (چت‌بات + پنل مدیریت) + ربات هوش مصنوعی روبیکا — سروش خاموش
+          BOTS_ENABLED: "tg,admin,rb"
         run: |
           printf '%s' "$ZAI_CONFIG" > "$HOME/.z-ai-config"
           bash runner.sh
